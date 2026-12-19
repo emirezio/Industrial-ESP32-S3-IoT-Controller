@@ -63,7 +63,7 @@ Dört bakır katmanın tamamında kesintisiz uzanan üç ayrı bakırsız izolas
 
 <img src="assets/tr_IV.svg" alt="IV — DIN-Ray Mekaniği" width="100%" />
 
-Kartın yalnızca elektriksel değil mekanik montaj bütünlüğünü de sağlamak amacıyla, **EN 60715** (`35 × 7.5 mm` şapka tipi DIN rayı) ve **EN 43880** (`4 Modül` kademeli pano profili, `76.8 × 99.8 × 49.0 mm` dış zarf) standartlarına tam uyumlu parametrik **Build123d / OpenCASCADE** kutu montajı ([din_rail_enclosure_4mod.py](mechanical/din_rail_enclosure_4mod.py)) geliştirilmiştir. Taban gövdesindeki dört adet `Ø7.2 mm` entegre kolon, KiCad üzerindeki `H1–H4` (`4.5 / 67.5 mm × 14.5 / 75.5 mm`) delikleriyle birebir örtüşür; arka yüzdeki `SMBJ` TVS diyotları için `6.2 mm` alt boşluk bırakır ve kart dört adet **ISO 4762 M3×6** imbus civata ile sabitlenir.
+Kartın yalnızca elektriksel değil mekanik montaj bütünlüğünü de sağlamak amacıyla, **EN 60715** (`35 × 7.5 mm` şapka tipi DIN rayı) ve **EN 43880** (`4 Modül` kademeli pano profili, `76.8 × 99.8 × 49.0 mm` dış zarf) standartlarına tam uyumlu parametrik 3B kutu montajı ([din_rail_enclosure_4mod.step](mechanical/din_rail_enclosure_4mod.step)) hazırlanmıştır. Taban gövdesindeki dört adet `Ø7.2 mm` entegre kolon, KiCad üzerindeki `H1–H4` (`4.5 / 67.5 mm × 14.5 / 75.5 mm`) delikleriyle birebir örtüşür; arka yüzdeki `SMBJ` TVS diyotları için `6.2 mm` alt boşluk bırakır ve kart dört adet **ISO 4762 M3×6** imbus civata ile sabitlenir.
 
 <p align="center">
   <img src="assets/enclosure_showcase.png" alt="4 Modüllü EN 60715 DIN-Ray Kutu ve Çeyrek Kesit Doğrulaması" width="100%" />
@@ -71,7 +71,7 @@ Kartın yalnızca elektriksel değil mekanik montaj bütünlüğünü de sağlam
 
 <img src="assets/tr_V.svg" alt="V — Doğrulama ve Üretim" width="100%" />
 
-`manufacturing/` ve `mechanical/` dizinlerindeki tüm üretim çıktıları kaynak betiklerden deterministik olarak üretilmiş, doğrudan **KiCad 10** (`kicad-cli`) ve **OpenCASCADE** (`BRepCheck_Analyzer`) çekirdekleriyle doğrulanmıştır:
+`manufacturing/` ve `mechanical/` dizinlerindeki tüm üretim çıktıları doğrudan **KiCad 10** (`kicad-cli`) ve **OpenCASCADE** (`BRepCheck_Analyzer`) çekirdekleriyle doğrulanmıştır:
 
 | Doğrulama Adımı | Komut / Çekirdek | Sonuç |
 | :--- | :--- | :--- |
@@ -84,10 +84,7 @@ Kartın yalnızca elektriksel değil mekanik montaj bütünlüğünü de sağlam
 ├── esp32s3_industrial_iot.kicad_pro       # KiCad 10 proje ve net sınıfı kuralları
 ├── esp32s3_industrial_iot.kicad_sch       # A2 6 bloklu şematik (123 komponent, 0 ERC)
 ├── esp32s3_industrial_iot.kicad_pcb       # 4 katmanlı 72×90 mm DIN-ray PCB (0 DRC, 0 bağlantısız pin)
-├── sym-lib-table / fp-lib-table           # Deterministik KiCad 10 kütüphane tabloları
-├── scripts/
-│   ├── generate_schematic.py              # Programatik A2 şematik üreticisi
-│   └── generate_pcb.py                    # Net sınıfı duyarlı 4 katman yerleşim ve oktilineer yönlendirici
+├── sym-lib-table / fp-lib-table           # KiCad 10 kütüphane tabloları
 ├── manufacturing/
 │   ├── esp32s3_industrial_iot_schematic.pdf
 │   ├── esp32s3_industrial_iot_bom.csv     # Malzeme listesi (BOM)
@@ -96,17 +93,13 @@ Kartın yalnızca elektriksel değil mekanik montaj bütünlüğünü de sağlam
 │   ├── pcb_top_3d.png / pcb_bottom_3d.png / pcb_iso_3d.png
 │   └── gerbers/                           # RS-274X Gerber paketi (F/In1/In2/B.Cu, Mask, Paste, Silk) + Excellon .drl
 └── mechanical/
-    ├── din_rail_enclosure_4mod.py         # Parametrik Build123d EN 60715 / EN 43880 4 modül kutu
     ├── din_rail_enclosure_4mod.step       # Çok gövdeli 3B CAD montajı (taban, PCB, kapak, 4× M3×6 vida)
     └── din_rail_enclosure_4mod.stl        # Hızlı prototipleme / 3B baskı mesh çıktısı
 ```
 
 ```bash
-# Şematik ERC kontrolü, PCB yeniden üretimi ve tam DRC + şematik eşleşme doğrulaması
-python3 scripts/generate_schematic.py
+# Şematik ERC ve tam 4 katmanlı PCB DRC + şematik eşleşme doğrulaması
 kicad-cli sch erc --severity-all esp32s3_industrial_iot.kicad_sch
-
-python3 scripts/generate_pcb.py
 kicad-cli pcb drc --refill-zones --schematic-parity --severity-all esp32s3_industrial_iot.kicad_pcb
 ```
 

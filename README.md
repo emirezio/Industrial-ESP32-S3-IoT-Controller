@@ -63,7 +63,7 @@ Laid out on a **`72.0 × 90.0 mm`** four-layer stackup (`123` footprints, `347` 
 
 <img src="assets/en_IV.svg" alt="IV — DIN-Rail Mechanics" width="100%" />
 
-To ensure true ECAD-MCAD closure rather than a bare board outline, the repository includes a parametric **Build123d / OpenCASCADE** enclosure assembly ([din_rail_enclosure_4mod.py](mechanical/din_rail_enclosure_4mod.py)) adhering to **EN 60715** (`35 × 7.5 mm` top-hat DIN rail) and **EN 43880** (`4-Module` stepped distribution profile, `76.8 × 99.8 × 49.0 mm` overall envelope). Four integral `Ø7.2 mm` interior bosses align directly with KiCad mounting holes `H1–H4` (`4.5 / 67.5 mm × 14.5 / 75.5 mm`), providing `6.2 mm` under-board clearance for bottom-side `SMBJ` TVS packages and clamping the populated PCB via four **ISO 4762 M3×6** socket-head cap screws.
+To ensure true ECAD-MCAD closure rather than a bare board outline, the repository includes a parametric 3D enclosure assembly ([din_rail_enclosure_4mod.step](mechanical/din_rail_enclosure_4mod.step)) adhering to **EN 60715** (`35 × 7.5 mm` top-hat DIN rail) and **EN 43880** (`4-Module` stepped distribution profile, `76.8 × 99.8 × 49.0 mm` overall envelope). Four integral `Ø7.2 mm` interior bosses align directly with KiCad mounting holes `H1–H4` (`4.5 / 67.5 mm × 14.5 / 75.5 mm`), providing `6.2 mm` under-board clearance for bottom-side `SMBJ` TVS packages and clamping the populated PCB via four **ISO 4762 M3×6** socket-head cap screws.
 
 <p align="center">
   <img src="assets/enclosure_showcase.png" alt="4-Module EN 60715 DIN-Rail Enclosure &amp; Quarter-Section Audit" width="100%" />
@@ -71,7 +71,7 @@ To ensure true ECAD-MCAD closure rather than a bare board outline, the repositor
 
 <img src="assets/en_V.svg" alt="V — Verification &amp; Fabrication" width="100%" />
 
-Every deliverable in `manufacturing/` and `mechanical/` is generated deterministically from source scripts and verified against native **KiCad 10** (`kicad-cli`) and **OpenCASCADE** (`BRepCheck_Analyzer`) kernels:
+Every deliverable in `manufacturing/` and `mechanical/` is verified directly against native **KiCad 10** (`kicad-cli`) and **OpenCASCADE** (`BRepCheck_Analyzer`) kernels:
 
 | Verification Gate | Command / Kernel | Result |
 | :--- | :--- | :--- |
@@ -84,10 +84,7 @@ Every deliverable in `manufacturing/` and `mechanical/` is generated determinist
 ├── esp32s3_industrial_iot.kicad_pro       # KiCad 10 project & netclass constraints
 ├── esp32s3_industrial_iot.kicad_sch       # A2 6-block schematic (123 components, 0 ERC)
 ├── esp32s3_industrial_iot.kicad_pcb       # 4-layer 72×90 mm DIN-rail PCB (0 DRC, 0 unconnected)
-├── sym-lib-table / fp-lib-table           # Deterministic KiCad 10 library tables
-├── scripts/
-│   ├── generate_schematic.py              # Programmatic A2 schematic generator
-│   └── generate_pcb.py                    # Netclass-aware 4-layer placement & octilinear router
+├── sym-lib-table / fp-lib-table           # KiCad 10 library tables
 ├── manufacturing/
 │   ├── esp32s3_industrial_iot_schematic.pdf
 │   ├── esp32s3_industrial_iot_bom.csv     # Bill of Materials
@@ -96,17 +93,13 @@ Every deliverable in `manufacturing/` and `mechanical/` is generated determinist
 │   ├── pcb_top_3d.png / pcb_bottom_3d.png / pcb_iso_3d.png
 │   └── gerbers/                           # RS-274X Gerbers (F/In1/In2/B.Cu, Mask, Paste, Silk) + Excellon .drl
 └── mechanical/
-    ├── din_rail_enclosure_4mod.py         # Parametric Build123d EN 60715 / EN 43880 4-module housing
     ├── din_rail_enclosure_4mod.step       # Multi-solid 3D CAD assembly (housing, PCB, lid, 4× M3×6 SHCS)
     └── din_rail_enclosure_4mod.stl        # Mesh export for rapid prototyping
 ```
 
 ```bash
-# Re-verify schematic ERC, regenerate PCB, run full DRC + parity check, and export Gerbers
-python3 scripts/generate_schematic.py
+# Re-verify schematic ERC and run full 4-layer PCB DRC + schematic parity check
 kicad-cli sch erc --severity-all esp32s3_industrial_iot.kicad_sch
-
-python3 scripts/generate_pcb.py
 kicad-cli pcb drc --refill-zones --schematic-parity --severity-all esp32s3_industrial_iot.kicad_pcb
 ```
 
