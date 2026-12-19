@@ -1,0 +1,16 @@
+# KiCad transient & local UI state
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+fp-info-cache
+sym-info-cache
+*.lck
+~*.lck
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
